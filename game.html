@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Matematika Pintar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .question-container {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: bold;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.5em;
+            border: none;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            transform: scale(1.02);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            min-width: 120px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-next {
+            background: linear-gradient(45deg, #48dbfb, #0abde3);
+            color: white;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(72, 219, 251, 0.4);
+        }
+
+        .feedback {
+            font-size: 1.5em;
+            margin: 20px 0;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .correct {
+            color: #00ff88;
+            animation: celebrate 0.5s ease-in-out;
+        }
+
+        .wrong {
+            color: #ff4757;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #48dbfb);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .win-screen {
+            display: none;
+            animation: bounceIn 1s ease;
+        }
+
+        .win-screen.show {
+            display: block;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+                margin: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .question-container {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <h1>🧮 Game Matematika</h1>
+        <p class="subtitle">Jawab 10 soal benar untuk keluar!</p>
+        
+        <div class="score-board">
+            <div>Score: <span id="score">0</span></div>
+            <div>Soal: <span id="questionNum">1</span>/10</div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="question-container" id="questionContainer">
+            Siap untuk soal pertama?
+        </div>
+        
+        <input type="number" class="answer-input" id="answerInput" placeholder="Masukkan jawaban..." disabled>
+        
+        <div class="buttons">
+            <button class="btn-submit" id="submitBtn" disabled>✅ Submit</button>
+            <button class="btn-next" id="nextBtn" style="display: none;">➡️ Soal Berikutnya</button>
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+    </div>
+    
+    <!-- Win Screen -->
+    <div class="game-container win-screen" id="winScreen">
+        <h1>🎉 SELAMAT!</h1>
+        <p style="font-size: 1.5em; margin: 20px 0;">Kamu berhasil menjawab semua soal!</p>
+        <p style="font-size: 1.2em; opacity: 0.9;">Score final: <span id="finalScore">0</span></p>
+        <button onclick="location.reload()" style="margin-top: 30px; padding: 20px 50px; font-size: 1.3em;" class="btn-submit">
+            🔄 Main Lagi
+        </button>
+    </div>
+
+    <script>
+        // ==================== KONFIGURASI SOAL (EDIT DI SINI) ====================
+        const QUESTIONS = [
+            {
+                question: "5 + 3 = ?",
+                answer: 8,
+                type: "penjumlahan"
+            },
+            {
+                question: "12 - 4 = ?",
+                answer: 8,
+                type: "pengurangan"
+            },
+            {
+                question: "6 × 7 = ?",
+                answer: 42,
+                type: "perkalian"
+            },
+            {
+                question: "24 ÷ 3 = ?",
+                answer: 8,
+                type: "pembagian"
+            },
+            {
+                question: "15 + 27 = ?",
+                answer: 42,
+                type: "penjumlahan"
+            },
+            {
+                question: "50 - 18 = ?",
+                answer: 32,
+                type: "pengurangan"
+            },
+            {
+                question: "9 × 8 = ?",
+                answer: 72,
+                type: "perkalian"
+            },
+            {
+                question: "56 ÷ 7 = ?",
+                answer: 8,
+                type: "pembagian"
+            },
+            {
+                question: "23 + 19 = ?",
+                answer: 42,
+                type: "penjumlahan"
+            },
+            {
+                question: "100 - 58 = ?",
+                answer: 42,
+                type: "pengurangan"
+            }
+        ];
+        
+        // ==================== GAME LOGIC ====================
+        let currentQuestion = 0;
+        let score = 0;
+        let gameActive = true;
+
+        const elements = {
+            questionContainer: document.getElementById('questionContainer'),
+            answerInput: document.getElementById('answerInput'),
+            submitBtn: document.getElementById('submitBtn'),
+            nextBtn: document.getElementById('nextBtn'),
+            feedback: document.getElementById('feedback'),
+            score: document.getElementById('score'),
+            questionNum: document.getElementById('questionNum'),
+            progressFill: document.getElementById('progressFill'),
+            gameContainer: document.getElementById('gameContainer'),
+            winScreen: document.getElementById('winScreen'),
+            finalScore: document.getElementById('finalScore')
+        };
+
+        // Initialize game
+        function initGame() {
+            showQuestion();
+            elements.answerInput.addEventListener('input', toggleSubmitBtn);
+            elements.submitBtn.addEventListener('click', checkAnswer);
+            elements.nextBtn.addEventListener('click', nextQuestion);
+        }
+
+        function showQuestion() {
+            if (currentQuestion < QUESTIONS.length) {
+                elements.questionContainer.textContent = QUESTIONS[currentQuestion].question;
+                elements.answerInput.value = '';
+                elements.answerInput.disabled = false;
+                elements.submitBtn.disabled = true;
+                elements.nextBtn.style.display = 'none';
+                elements.feedback.textContent = '';
+                updateUI();
+            }
+        }
+
+        function toggleSubmitBtn() {
+            elements.submitBtn.disabled = !elements.answerInput.value;
+        }
+
+        function checkAnswer() {
+            const userAnswer = parseInt(elements.answerInput.value);
+            const correctAnswer = QUESTIONS[currentQuestion].answer;
+
+            if (userAnswer === correctAnswer) {
+                score++;
+                elements.feedback.innerHTML = '✅ <strong>Benar!</strong> Kerja bagus!';
+                elements.feedback.className = 'feedback correct';
+            } else {
+                elements.feedback.innerHTML = `❌ Salah! Jawaban yang benar: <strong>${correctAnswer}</strong>`;
+                elements.feedback.className = 'feedback wrong';
+            }
+
+            elements.answerInput.disabled = true;
+            elements.submitBtn.disabled = true;
+            elements.nextBtn.style.display = 'inline-block';
+            updateUI();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion >= QUESTIONS.length) {
+                endGame();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function updateUI() {
+            elements.score.textContent = score;
+            elements.questionNum.textContent = currentQuestion + 1;
+            const progress = ((currentQuestion) / QUESTIONS.length) * 100;
+            elements.progressFill.style.width = progress + '%';
+        }
+
+        function endGame() {
+            gameActive = false;
+            elements.finalScore.textContent = score;
+            
+            if (score === 10) {
+                // Auto redirect setelah 3 detik jika semua benar
+                setTimeout(() => {
+                    alert('SELAMAT! Kamu berhasil menyelesaikan semua soal dengan sempurna!');
+                    window.location.href = 'https://www.google.com'; // GANTI KE LINK YANG DIINGINKAN
+                }, 2000);
+            }
+            
+            elements.gameContainer.style.display = 'none';
+            elements.winScreen.classList.add('show');
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && gameActive && !elements.answerInput.disabled) {
+                if (!elements.submitBtn.disabled) {
+                    checkAnswer();
+                }
+            }
+        });
+
+        // Start game
+        initGame();
+    </script>
+</body>
+</html>
